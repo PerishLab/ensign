@@ -5,11 +5,11 @@ pub mod observe;
 pub use berth::Berth;
 pub(crate) use berth::SERVICE;
 
+use crate::adapt::voice;
 use crate::artifact::{self, Artifact};
 use crate::config::{self, Hold, Kind, Runtime};
 use crate::oidc::Keys;
 use crate::recovery;
-use crate::util::voice;
 use crate::{Booth, oidc, shape};
 use axum::Router;
 use axum::middleware::from_fn;

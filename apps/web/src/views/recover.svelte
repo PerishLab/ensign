@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Button, Field, Form, Link, Note, Split, Text } from "@perishlab/design";
-import { account, Fault, validpass } from "../../account.ts";
+import { account, Fault, strong } from "../../account.ts";
 import Rite from "../lib/components/rite.svelte";
 
 let login = $state("");
@@ -21,7 +21,7 @@ function check(): boolean {
 	const found: typeof issue = {};
 	if (!login.trim()) found.login = "请输入账号。";
 	if (!code.trim()) found.code = "请输入一次性恢复码。";
-	if (!validpass(pass)) found.pass = "新密码长度至少需要 8 位字符。";
+	if (!strong(pass)) found.pass = "新密码长度至少需要 8 位字符。";
 	if (pass !== again) found.again = "两次输入的新密码不一致。";
 	issue = found;
 	return Object.keys(found).length === 0;

@@ -91,7 +91,7 @@ export function fail(status: number, action: Action): Fault {
 	return new Fault(status, "read", info.text, info.mood);
 }
 
-export function validnote(note: string): boolean {
+export function noted(note: string): boolean {
 	for (const char of note) {
 		const point = char.codePointAt(0) ?? 0;
 		if (point < 32 || (point >= 127 && point <= 159)) return false;
@@ -99,7 +99,7 @@ export function validnote(note: string): boolean {
 	return Array.from(note).length <= 120;
 }
 
-export function validslug(slug: string): boolean {
+export function mark(slug: string): boolean {
 	return pattern.test(slug);
 }
 
@@ -117,7 +117,7 @@ function authority(home: string): string {
 	return rest.slice(0, end);
 }
 
-export function validorigin(home: string): boolean {
+export function origin(home: string): boolean {
 	if (!home || !scheme(home)) return false;
 	if (home.includes("#") || home.includes("\\") || /\s/u.test(home)) {
 		return false;
@@ -141,22 +141,22 @@ export function validorigin(home: string): boolean {
 	);
 }
 
-export function validredirect(redirect: string): boolean {
-	return validorigin(redirect) && !redirect.includes("?");
+export function callback(redirect: string): boolean {
+	return origin(redirect) && !redirect.includes("?");
 }
 
-export function validapp(
+export function ready(
 	mode: Mode,
 	home: string,
 	redirect: string,
 ): string | undefined {
-	const needhome = mode === "oidc" || mode === "forward";
-	if (needhome && !home) return "当前模式必须填写有效的主页地址。";
-	if (home && !validorigin(home)) {
+	const needed = mode === "oidc" || mode === "forward";
+	if (needed && !home) return "当前模式必须填写有效的主页地址。";
+	if (home && !origin(home)) {
 		return "主页地址须为 https://（或本地 http://localhost / http://127.0.0.1），且不含空格与 #。";
 	}
 	if (mode === "oidc" && !redirect) return "OIDC 应用必须填写有效的回调地址。";
-	if (redirect && !validredirect(redirect)) {
+	if (redirect && !callback(redirect)) {
 		return "回调地址须为 https://（或本地 localhost/127.0.0.1），且不含查询参数与 #。";
 	}
 	return undefined;

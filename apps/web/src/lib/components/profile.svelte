@@ -20,9 +20,9 @@ import {
 	account,
 	Fault,
 	type Inventory,
+	named,
 	type Rescue,
 	stamp,
-	validname,
 } from "../../../account.ts";
 import { forget } from "../../../authorization.ts";
 import { login, visit } from "../route.ts";
@@ -88,7 +88,7 @@ async function save(): Promise<void> {
 	if (busy) return;
 	issue = undefined;
 	fault = undefined;
-	if (!validname(draft)) {
+	if (!named(draft)) {
 		issue = "显示名称需为 1 至 120 个字符，且不能包含控制字符。";
 		return;
 	}

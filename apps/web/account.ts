@@ -118,11 +118,11 @@ export class Fault extends Error {
 	}
 }
 
-export function validpass(pass: string): boolean {
+export function strong(pass: string): boolean {
 	return Array.from(pass).length >= 8;
 }
 
-export function validname(name: string): boolean {
+export function named(name: string): boolean {
 	for (const char of name) {
 		const point = char.codePointAt(0) ?? 0;
 		if (point < 32 || (point >= 127 && point <= 159)) return false;
@@ -244,7 +244,7 @@ export class Account {
 		return this.parse<Actor>(response, "profile");
 	}
 
-	async repass(fields: { old: string; pass: string }): Promise<void> {
+	async rotate(fields: { old: string; pass: string }): Promise<void> {
 		const response = await this.call("/api/repass", {
 			method: "POST",
 			body: fields,

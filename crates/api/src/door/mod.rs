@@ -10,8 +10,8 @@ mod team;
 
 use face::{known, shown};
 
+use crate::adapt::{Sound, clear, lift, lock, pct, text};
 use crate::booth::{Booth, PASS};
-use crate::util::{Sound, clear, lift, lock, pct, text};
 use axum::http::{HeaderMap, StatusCode};
 use axum::{Extension, Json};
 use keel::serve::admit;
@@ -181,7 +181,7 @@ impl<W: Wire + 'static> Booth<W> {
         Ok((StatusCode::OK, headers))
     }
 
-    pub(crate) async fn repass(
+    pub(crate) async fn rotate(
         &self,
         op: Option<Extension<Operator>>,
         Json(body): Json<Map<String, Value>>,
@@ -200,7 +200,7 @@ impl<W: Wire + 'static> Booth<W> {
             Ok(None) => return Err(StatusCode::FORBIDDEN),
             Err(err) => return Err(lift(&err, StatusCode::INTERNAL_SERVER_ERROR)),
         };
-        let fit = tokio::task::spawn_blocking(move || crate::util::fits(&old, &held))
+        let fit = tokio::task::spawn_blocking(move || crate::adapt::fits(&old, &held))
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
         if !fit {

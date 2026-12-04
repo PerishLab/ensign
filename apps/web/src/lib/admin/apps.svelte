@@ -20,9 +20,9 @@ import {
 	type Craft,
 	fail,
 	type Mode,
-	validapp,
-	validname,
-	validslug,
+	mark,
+	named,
+	ready,
 } from "../../../admin.ts";
 import { forget } from "../../../authorization.ts";
 import { login } from "../route.ts";
@@ -163,15 +163,15 @@ async function create(): Promise<void> {
 	const clean = slug.trim();
 	const site = home.trim();
 	const back = redirect.trim();
-	if (!validname(name)) {
+	if (!named(name)) {
 		problem = "应用名称需为 1 至 120 个字符，且不能包含控制字符。";
 		return;
 	}
-	if (!validslug(clean)) {
+	if (!mark(clean)) {
 		problem = "应用标识 (slug) 需为 1 至 64 位小写字母、数字或连字符，且首尾不可为连字符。";
 		return;
 	}
-	const bad = validapp(mode, site, back);
+	const bad = ready(mode, site, back);
 	if (bad) {
 		problem = bad;
 		return;

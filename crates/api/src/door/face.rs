@@ -1,5 +1,5 @@
+use crate::adapt::Sound;
 use crate::booth::Booth;
-use crate::util::Sound;
 use axum::extract::{Path as Route, State};
 use axum::http::HeaderMap;
 use axum::http::StatusCode;

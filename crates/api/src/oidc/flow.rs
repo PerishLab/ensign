@@ -1,7 +1,7 @@
+use crate::adapt::pct;
 use crate::oidc::plain::{bearer, sour};
 use crate::oidc::swap::SWAP;
 use crate::oidc::{Ask, Grant, Oidc};
-use crate::util::pct;
 use axum::Extension;
 use axum::Json;
 use axum::Router;
@@ -43,7 +43,7 @@ impl<W: Wire + 'static> Oidc<W> {
             .route(
                 "/userinfo",
                 get(|State(oidc): State<Self>, headers: HeaderMap| async move {
-                    oidc.userinfo(headers).await
+                    oidc.claims(headers).await
                 }),
             )
             .with_state(self)
@@ -105,7 +105,7 @@ impl<W: Wire + 'static> Oidc<W> {
         out
     }
 
-    pub(crate) async fn userinfo(&self, headers: HeaderMap) -> Result<Json<Value>, StatusCode> {
+    pub(crate) async fn claims(&self, headers: HeaderMap) -> Result<Json<Value>, StatusCode> {
         let token = bearer(&headers).ok_or(StatusCode::UNAUTHORIZED)?;
         self.look(&token).await
     }

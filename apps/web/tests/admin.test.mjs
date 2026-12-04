@@ -3,12 +3,12 @@ import test from "node:test";
 import { Fault } from "../account.ts";
 import {
 	Admin,
+	callback,
 	describe,
-	validapp,
-	validnote,
-	validorigin,
-	validredirect,
-	validslug,
+	mark,
+	noted,
+	origin,
+	ready,
 } from "../admin.ts";
 
 function mock(handler) {
@@ -22,43 +22,43 @@ function mock(handler) {
 }
 
 test("validators enforce invite notes, slugs, origins, redirects and mode rules", () => {
-	assert.equal(validnote(""), true);
-	assert.equal(validnote("a".repeat(120)), true);
-	assert.equal(validnote("a".repeat(121)), false);
-	assert.equal(validnote("bad\nnote"), false);
+	assert.equal(noted(""), true);
+	assert.equal(noted("a".repeat(120)), true);
+	assert.equal(noted("a".repeat(121)), false);
+	assert.equal(noted("bad\nnote"), false);
 
-	assert.equal(validslug("a"), true);
-	assert.equal(validslug("codehull-web-1"), true);
-	assert.equal(validslug("-bad"), false);
-	assert.equal(validslug("bad-"), false);
-	assert.equal(validslug("BadSlug"), false);
-	assert.equal(validslug("bad_slug"), false);
-	assert.equal(validslug("a".repeat(65)), false);
+	assert.equal(mark("a"), true);
+	assert.equal(mark("codehull-web-1"), true);
+	assert.equal(mark("-bad"), false);
+	assert.equal(mark("bad-"), false);
+	assert.equal(mark("BadSlug"), false);
+	assert.equal(mark("bad_slug"), false);
+	assert.equal(mark("a".repeat(65)), false);
 
-	assert.equal(validorigin("https://app.example"), true);
-	assert.equal(validorigin("http://localhost:5173"), true);
-	assert.equal(validorigin("http://127.0.0.1:8080/home"), true);
-	assert.equal(validorigin("http://app.example"), false);
-	assert.equal(validorigin("https://app.example#frag"), false);
-	assert.equal(validorigin("https://user@app.example"), false);
-	assert.equal(validorigin("https://@app.example"), false);
-	assert.equal(validorigin("HTTPS://app.example"), false);
-	assert.equal(validorigin("HTTP://localhost:5173"), false);
-	assert.equal(validorigin("https://app.example\\path"), false);
-	assert.equal(validorigin("https://app.example/\u00a0space"), false);
+	assert.equal(origin("https://app.example"), true);
+	assert.equal(origin("http://localhost:5173"), true);
+	assert.equal(origin("http://127.0.0.1:8080/home"), true);
+	assert.equal(origin("http://app.example"), false);
+	assert.equal(origin("https://app.example#frag"), false);
+	assert.equal(origin("https://user@app.example"), false);
+	assert.equal(origin("https://@app.example"), false);
+	assert.equal(origin("HTTPS://app.example"), false);
+	assert.equal(origin("HTTP://localhost:5173"), false);
+	assert.equal(origin("https://app.example\\path"), false);
+	assert.equal(origin("https://app.example/\u00a0space"), false);
 
-	assert.equal(validredirect("https://app.example/callback"), true);
-	assert.equal(validredirect("https://app.example/callback?a=1"), false);
+	assert.equal(callback("https://app.example/callback"), true);
+	assert.equal(callback("https://app.example/callback?a=1"), false);
 
-	assert.match(validapp("oidc", "", "https://a.example/cb") ?? "", /主页/);
-	assert.match(validapp("oidc", "https://a.example", "") ?? "", /回调/);
+	assert.match(ready("oidc", "", "https://a.example/cb") ?? "", /主页/);
+	assert.match(ready("oidc", "https://a.example", "") ?? "", /回调/);
 	assert.equal(
-		validapp("oidc", "https://a.example", "https://a.example/cb"),
+		ready("oidc", "https://a.example", "https://a.example/cb"),
 		undefined,
 	);
-	assert.equal(validapp("forward", "https://a.example", ""), undefined);
-	assert.match(validapp("forward", "", "") ?? "", /主页/);
-	assert.equal(validapp("resource", "", ""), undefined);
+	assert.equal(ready("forward", "https://a.example", ""), undefined);
+	assert.match(ready("forward", "", "") ?? "", /主页/);
+	assert.equal(ready("resource", "", ""), undefined);
 });
 
 test("all 13 admin endpoints use exact paths, methods, bodies and fetch guards", async () => {
@@ -170,7 +170,7 @@ test("all 13 admin endpoints use exact paths, methods, bodies and fetch guards",
 	});
 });
 
-function assertfault(err, expect) {
+function fault(err, expect) {
 	assert.ok(err instanceof Fault);
 	assert.equal(err.status, expect.status);
 	if (expect.code !== undefined) assert.equal(err.code, expect.code);
@@ -203,7 +203,7 @@ test("error epistemology maps 400, 401, 403, 404, 409, 429, 503 and NET accurate
 	await assert.rejects(
 		() => denied.api.invite({ note: "x" }),
 		(err) =>
-			assertfault(err, {
+			fault(err, {
 				status: 403,
 				code: "403",
 				mood: "warn",
@@ -215,7 +215,7 @@ test("error epistemology maps 400, 401, 403, 404, 409, 429, 503 and NET accurate
 	await assert.rejects(
 		() => down.api.bar(2, true),
 		(err) =>
-			assertfault(err, {
+			fault(err, {
 				status: 503,
 				code: "503",
 				mood: "hold",
@@ -229,7 +229,7 @@ test("error epistemology maps 400, 401, 403, 404, 409, 429, 503 and NET accurate
 	await assert.rejects(
 		() => offline.api.team("Ops"),
 		(err) =>
-			assertfault(err, {
+			fault(err, {
 				status: 0,
 				code: "NET",
 				mood: "hold",
@@ -249,7 +249,7 @@ test("malformed JSON on 200 or 201 throws a hold Fault instead of SyntaxError", 
 		);
 		const call = status === 200 ? () => api.actors() : () => api.team("Ops");
 		await assert.rejects(call, (err) =>
-			assertfault(err, { status, mood: "hold", pattern: /无法解析/ }),
+			fault(err, { status, mood: "hold", pattern: /无法解析/ }),
 		);
 	}
 });

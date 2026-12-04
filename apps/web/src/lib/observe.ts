@@ -123,11 +123,11 @@ export async function track(
 	flow: string,
 	work: () => Promise<Response>,
 ): Promise<Response> {
-	const cleanpath = route(path);
+	const trail = route(path);
 	const started = performance.now();
 	const run = client.span("api.request", work);
 	try {
-		const response = await client.with({ route: cleanpath, method, flow }, () =>
+		const response = await client.with({ route: trail, method, flow }, () =>
 			run(),
 		);
 		const elapsed = Math.max(0, performance.now() - started);
@@ -137,19 +137,19 @@ export async function track(
 			kind: "gauge",
 			series: producer,
 			value: elapsed,
-			labels: { route: cleanpath, flow, status: String(response.status) },
+			labels: { route: trail, flow, status: String(response.status) },
 		});
-		record(cleanpath, method, flow, response.status);
+		record(trail, method, flow, response.status);
 		return response;
 	} catch (reason) {
 		const name = reason instanceof Error ? reason.name : "network";
 		client.fault(new Error(name), {
-			route: cleanpath,
+			route: trail,
 			method,
 			flow,
 			status: 0,
 		});
-		count(flow, "net", cleanpath);
+		count(flow, "net", trail);
 		throw reason;
 	}
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Button, Field, Form, Link, Note, Split, Text } from "@perishlab/design";
 import { onMount } from "svelte";
-import { account, Fault, validname, validpass } from "../../account.ts";
+import { account, Fault, named, strong } from "../../account.ts";
 import Rite from "../lib/components/rite.svelte";
 
 const params = new URLSearchParams(globalThis.location?.search ?? "");
@@ -28,8 +28,8 @@ function check(): boolean {
 	const found: typeof issue = {};
 	if (!code.trim()) found.code = "请输入邀请码。";
 	if (!login.trim()) found.login = "请输入账号名。";
-	if (!validname(name)) found.name = "显示名称需为 1 至 120 个字符，且不能包含控制字符。";
-	if (!validpass(pass)) found.pass = "密码长度至少需要 8 位字符。";
+	if (!named(name)) found.name = "显示名称需为 1 至 120 个字符，且不能包含控制字符。";
+	if (!strong(pass)) found.pass = "密码长度至少需要 8 位字符。";
 	if (pass !== again) found.again = "两次输入的密码不一致。";
 	issue = found;
 	return Object.keys(found).length === 0;
