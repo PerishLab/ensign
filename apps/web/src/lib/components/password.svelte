@@ -8,7 +8,7 @@ import {
 	Section,
 	Split,
 } from "@perishlab/design";
-import { account, Fault, validpass } from "../../../account.ts";
+import { account, Fault, strong } from "../../../account.ts";
 import { forget } from "../../../authorization.ts";
 import { login } from "../route.ts";
 
@@ -28,7 +28,7 @@ let issue = $state<{ old?: string; pass?: string; again?: string }>({});
 function check(): boolean {
 	const found: typeof issue = {};
 	if (!old) found.old = "请输入当前密码。";
-	if (!validpass(pass)) found.pass = "新密码长度至少需要 8 位字符。";
+	if (!strong(pass)) found.pass = "新密码长度至少需要 8 位字符。";
 	if (pass !== again) found.again = "两次输入的新密码不一致。";
 	issue = found;
 	return Object.keys(found).length === 0;
@@ -40,7 +40,7 @@ async function send(): Promise<void> {
 	if (!check()) return;
 	busy = true;
 	try {
-		await account.repass({ old, pass });
+		await account.rotate({ old, pass });
 		toast("登录密码已更新。", "calm");
 	} catch (error) {
 		if (error instanceof Fault && error.status === 401) {

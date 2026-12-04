@@ -1,5 +1,5 @@
+use crate::adapt::{fault, private};
 use crate::booth::Booth;
-use crate::util::{fault, private};
 use axum::http::{HeaderMap, StatusCode};
 use axum::{Extension, Json};
 use keel::{Op, Operator, Row, Wire, form};

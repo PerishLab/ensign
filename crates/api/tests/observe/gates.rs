@@ -11,14 +11,14 @@ async fn origin() {
     cfg.origins = vec!["https://ENSIGN.EXAMPLE:443".into()];
     let app = router(Relay::open(cfg).expect("relay"));
 
-    let badsite = Request::builder()
+    let cross = Request::builder()
         .method("POST")
         .uri("/")
         .header("sec-fetch-site", "cross-site")
         .header("origin", "https://ensign.example")
         .body(Body::from(atom("a1", "ensign-web")))
         .expect("req");
-    assert_eq!(send(&app, badsite).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(send(&app, cross).await.0, StatusCode::FORBIDDEN);
 
     let missing = Request::builder()
         .method("POST")
@@ -186,12 +186,12 @@ async fn encoding() {
         .expect("req");
     assert_eq!(send(&app, dup).await.0, StatusCode::UNSUPPORTED_MEDIA_TYPE);
 
-    let rawbig = Request::builder()
+    let heavy = Request::builder()
         .method("POST")
         .uri("/")
         .body(Body::from(vec![b'a'; 256 * 1024 + 1]))
         .expect("req");
-    assert_eq!(send(&app, rawbig).await.0, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(send(&app, heavy).await.0, StatusCode::PAYLOAD_TOO_LARGE);
 
     let gzbig = Request::builder()
         .method("POST")
@@ -243,12 +243,12 @@ async fn validation() {
     assert_eq!(send(&app, over).await.0, StatusCode::PAYLOAD_TOO_LARGE);
 
     let role = r#"{"at":1,"id":"r1","producer":"ensign-web","context":{},"choices":[{"role":"auth.token","key":"k","origin":"explicit"}]}"#;
-    let badrole = Request::builder()
+    let wrong = Request::builder()
         .method("POST")
         .uri("/")
         .body(Body::from(role))
         .expect("req");
-    assert_eq!(send(&app, badrole).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(send(&app, wrong).await.0, StatusCode::BAD_REQUEST);
 
     for key in [
         "password",

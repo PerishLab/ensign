@@ -152,11 +152,11 @@ test("account, admin and oidc flows emit structured Locus atoms without leaking 
 	assert.equal(activate("/api/observe", fetcher), true);
 
 	const pass = "hunter2-super-secret-pass";
-	const oldpass = "previous-secret-password";
-	const rescuecode = "RESCUE-CODE-9999-SECRET";
-	const invitecode = "INVITE-CODE-SECRET-8888";
+	const prior = "previous-secret-password";
+	const rescue = "RESCUE-CODE-9999-SECRET";
+	const invite = "INVITE-CODE-SECRET-8888";
 	const oidccode = "OAUTH-CODE-7777-SECRET";
-	const accesstoken = "BEARER-ACCESS-TOKEN-SECRET-6666";
+	const bearer = "BEARER-ACCESS-TOKEN-SECRET-6666";
 
 	const replies = {
 		"/api/login": () => Response.json({ id: 1 }, { status: 201 }),
@@ -170,9 +170,9 @@ test("account, admin and oidc flows emit structured Locus atoms without leaking 
 	);
 
 	await account.login({ login: "ada", pass });
-	await account.revive({ login: "ada", code: rescuecode, pass });
+	await account.revive({ login: "ada", code: rescue, pass });
 	await assert.rejects(
-		() => account.repass({ old: oldpass, pass }),
+		() => account.rotate({ old: prior, pass }),
 		(err) => err instanceof Fault && err.status === 403,
 	);
 	await assert.rejects(
@@ -189,7 +189,7 @@ test("account, admin and oidc flows emit structured Locus atoms without leaking 
 					note: "ops",
 					created: 1700000000,
 					expires: null,
-					code: invitecode,
+					code: invite,
 				},
 				{ status: 201 },
 			);
@@ -216,7 +216,7 @@ test("account, admin and oidc flows emit structured Locus atoms without leaking 
 		storage: sessionStorage,
 		fetcher: async () =>
 			Response.json({
-				access_token: accesstoken,
+				access_token: bearer,
 				token_type: "Bearer",
 				expires_in: 60,
 			}),
@@ -250,11 +250,11 @@ test("account, admin and oidc flows emit structured Locus atoms without leaking 
 	const dump = sent.map((batch) => batch.raw).join("\n");
 	for (const secret of [
 		pass,
-		oldpass,
-		rescuecode,
-		invitecode,
+		prior,
+		rescue,
+		invite,
 		oidccode,
-		accesstoken,
+		bearer,
 		saved.verifier,
 		saved.state,
 	]) {

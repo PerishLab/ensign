@@ -1,14 +1,14 @@
-import { Fault, validname } from "./account.ts";
+import { Fault, named } from "./account.ts";
 import {
 	type Action,
+	callback,
 	describe,
 	fail,
 	type Mode,
-	validapp,
-	validnote,
-	validorigin,
-	validredirect,
-	validslug,
+	mark,
+	noted,
+	origin,
+	ready,
 } from "./rules.ts";
 import { track } from "./src/lib/observe.ts";
 
@@ -270,13 +270,13 @@ export class Admin {
 export const admin = new Admin();
 export {
 	type Action,
+	callback,
 	describe,
 	fail,
 	type Mode,
-	validapp,
-	validname,
-	validnote,
-	validorigin,
-	validredirect,
-	validslug,
+	mark,
+	named,
+	noted,
+	origin,
+	ready,
 };

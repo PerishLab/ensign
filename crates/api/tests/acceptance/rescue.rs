@@ -95,7 +95,7 @@ fn clash() {
 }
 
 #[test]
-fn repass() {
+fn rotate() {
     let (stage, wire) = open();
     let door = Door { wire: &wire };
     door.join(&stage.crown(), "galer", "first-anchor-8");

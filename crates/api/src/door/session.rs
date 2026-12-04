@@ -1,5 +1,5 @@
+use crate::adapt::{Sound, clear, fault, private};
 use crate::booth::Booth;
-use crate::util::{Sound, clear, fault, private};
 use axum::extract::Path as Route;
 use axum::http::{HeaderMap, StatusCode};
 use axum::{Extension, Json};

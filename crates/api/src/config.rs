@@ -97,7 +97,9 @@ pub struct Store {
 pub struct Locus {
     pub endpoint: String,
     pub key: String,
-    pub keyfile: String,
+    #[cascade(name = "keyfile")]
+    #[serde(rename = "keyfile")]
+    pub file: String,
     pub producer: String,
     pub buffer: String,
     pub origins: String,
@@ -111,7 +113,7 @@ impl Default for Locus {
         Locus {
             endpoint: String::new(),
             key: String::new(),
-            keyfile: String::new(),
+            file: String::new(),
             producer: "ensign-web".to_string(),
             buffer: String::new(),
             origins: String::new(),
@@ -127,7 +129,7 @@ impl fmt::Debug for Locus {
         f.debug_struct("Locus")
             .field("endpoint", &self.endpoint)
             .field("key", &"[redacted]")
-            .field("keyfile", &self.keyfile)
+            .field("file", &self.file)
             .field("producer", &self.producer)
             .field("buffer", &self.buffer)
             .field("origins", &self.origins)
@@ -148,7 +150,7 @@ impl Locus {
         if !direct.is_empty() {
             return Ok(direct.to_string());
         }
-        let file = self.keyfile.trim();
+        let file = self.file.trim();
         if file.is_empty() {
             return Err("locus key is required when endpoint is configured".into());
         }

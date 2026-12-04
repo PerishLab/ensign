@@ -1,3 +1,4 @@
+mod adapt;
 mod artifact;
 mod booth;
 pub mod config;
@@ -5,7 +6,6 @@ mod door;
 mod model;
 mod oidc;
 mod startup;
-mod util;
 
 mod recovery {
     use plumb::cookbook::Code;
@@ -20,11 +20,11 @@ mod recovery {
     }
 }
 
+pub use adapt::lock;
 pub use artifact::Artifact;
 pub use booth::Booth;
 pub use oidc::{Keys, provision};
 pub use startup::{Berth, bootstrap, observe, observed, router, serve};
-pub use util::lock;
 
 use crate::model::{Actor, App, Invite, Pass, Profile, Renew, Rescue, Source, Team, plug};
 use keel::Graph;

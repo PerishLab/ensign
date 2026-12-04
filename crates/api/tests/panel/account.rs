@@ -144,9 +144,9 @@ fn sessions() {
     let drop = wire.cut(&format!("/tokens/{tid}"), &ada.head);
     assert_eq!(drop.status, 204);
     assert_eq!(wire.get("/whoami", &bearer).status, 401);
-    let selfcut = wire.cut(&format!("/sessions/{current}"), &ada.head);
-    assert_eq!(selfcut.status, 204);
-    let cleared = selfcut.header("set-cookie").expect("cleared cookie");
+    let own = wire.cut(&format!("/sessions/{current}"), &ada.head);
+    assert_eq!(own.status, 204);
+    let cleared = own.header("set-cookie").expect("cleared cookie");
     assert!(cleared.starts_with("session=;"));
     assert!(cleared.contains("Max-Age=0"));
     assert_eq!(wire.get("/whoami", &ada.head).status, 401);

@@ -12,7 +12,7 @@ import {
 } from "@perishlab/design";
 import { onMount } from "svelte";
 import { Fault, stamp } from "../../../account.ts";
-import { admin, fail, type Team, validname } from "../../../admin.ts";
+import { admin, fail, named, type Team } from "../../../admin.ts";
 import { forget } from "../../../authorization.ts";
 import { login } from "../route.ts";
 import Roster from "./roster.svelte";
@@ -98,7 +98,7 @@ async function create(): Promise<void> {
 	if (creating) return;
 	problem = undefined;
 	issue = undefined;
-	if (!validname(name)) {
+	if (!named(name)) {
 		problem = "团队名称需为 1 至 120 个字符，且不能包含控制字符。";
 		return;
 	}

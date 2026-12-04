@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-	Account,
-	explain,
-	Fault,
-	stamp,
-	validname,
-	validpass,
-} from "../account.ts";
+import { Account, explain, Fault, named, stamp, strong } from "../account.ts";
 
 function mock(handler) {
 	const calls = [];
@@ -20,16 +13,16 @@ function mock(handler) {
 }
 
 test("validators enforce password length and display name rules", () => {
-	assert.equal(validpass("1234567"), false);
-	assert.equal(validpass("12345678"), true);
-	assert.equal(validpass("你好世界密码八位"), true);
-	assert.equal(validname(""), false);
-	assert.equal(validname("   "), false);
-	assert.equal(validname("Ada\nLovelace"), false);
-	assert.equal(validname("Ada\u007f"), false);
-	assert.equal(validname("a".repeat(121)), false);
-	assert.equal(validname("  Ada Lovelace  "), true);
-	assert.equal(validname("a".repeat(120)), true);
+	assert.equal(strong("1234567"), false);
+	assert.equal(strong("12345678"), true);
+	assert.equal(strong("你好世界密码八位"), true);
+	assert.equal(named(""), false);
+	assert.equal(named("   "), false);
+	assert.equal(named("Ada\nLovelace"), false);
+	assert.equal(named("Ada\u007f"), false);
+	assert.equal(named("a".repeat(121)), false);
+	assert.equal(named("  Ada Lovelace  "), true);
+	assert.equal(named("a".repeat(120)), true);
 });
 
 test("stamp converts Unix seconds to readable date and handles null", () => {
@@ -73,7 +66,7 @@ test("every endpoint enforces same-origin, no-store, error redirect, and timeout
 	);
 	await api.revive({ login: "ada", code: "res", pass: "newsecret" });
 	assert.equal((await api.rename("Ada Byron")).name, "Ada Byron");
-	await api.repass({ old: "oldsecret", pass: "newsecret" });
+	await api.rotate({ old: "oldsecret", pass: "newsecret" });
 	assert.equal((await api.rescue()).count, 3);
 	assert.deepEqual((await api.mint()).codes, ["a", "b", "c"]);
 	assert.deepEqual(await api.sessions(), { sessions: [], tokens: [] });

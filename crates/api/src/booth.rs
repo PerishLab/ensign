@@ -1,6 +1,6 @@
 pub(crate) const PASS: &str = "pass";
 
-use crate::util::{Sound, fits, lift};
+use crate::adapt::{Sound, fits, lift};
 use axum::Json;
 use axum::http::{HeaderMap, StatusCode};
 use keel::{Core, Op, Wire, form};

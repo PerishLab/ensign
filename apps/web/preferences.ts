@@ -32,8 +32,7 @@ export type View = {
 	presentation?: Presentation;
 };
 export type Views = { shared: View; app: View };
-export type Change = {
-	op: "set" | "reset";
+export type Change = Record<"op", "set" | "reset"> & {
 	scope: { kind: Scope; name?: string };
 	name: string;
 	value?: string;

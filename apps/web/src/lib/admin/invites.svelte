@@ -22,7 +22,7 @@ import {
 	fail,
 	type Invite,
 	type Issued,
-	validnote,
+	noted,
 } from "../../../admin.ts";
 import { forget } from "../../../authorization.ts";
 import { login } from "../route.ts";
@@ -128,7 +128,7 @@ async function create(): Promise<void> {
 	if (creating) return;
 	problem = undefined;
 	issue = undefined;
-	if (!validnote(note)) {
+	if (!noted(note)) {
 		problem = "备注最多 120 个字符，且不能包含控制字符。";
 		return;
 	}
